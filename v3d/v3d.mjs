@@ -42,14 +42,21 @@ function inst(name,size){const src=V.lib[name];if(!src)return null;const o=src.c
 function decorate(N){const rnd=(i,j)=>{const s=Math.sin(i*127.1+j*311.7)*43758.5453;return s-Math.floor(s)};
  for(let i=-10;i<N+10;i+=2)for(let j=-10;j<N+10;j+=2){if(i>=-1&&i<=N&&j>=-1&&j<=N)continue;const n=rnd(i,j);if(n>.42)continue;const kind=n<.08?'mountain_A_grass_trees':n<.16?'hills_A_trees':n<.3?'trees_A_large':'trees_B_medium';const o=inst(kind,kind.startsWith('mountain')?4.5:kind.startsWith('hills')?3.2:1.8+rnd(j,i));if(o){o.position.set(i+1,0,j+1);o.rotation.y=rnd(i,j)*6.28;scene.add(o)}}
 }
+const SPT={};function sprTex(key){if(SPT[key])return SPT[key];const src=window.ART&&window.ART.m&&window.ART.m[key];if(!src)return null;const t=new THREE.TextureLoader().load(src);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return SPT[key]=t}
+const SHT=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const g=x.createRadialGradient(32,32,4,32,32,32);g.addColorStop(0,'rgba(0,0,0,.45)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
+function stageOf(lv){return lv<=3?1:lv<=7?2:3}
+function mkSprite(k,s,lv){const key='nb_'+k+stageOf(lv);const t=sprTex(key);if(!t)return null;const g=new THREE.Group();
+ const m=new THREE.Sprite(new THREE.SpriteMaterial({map:t,alphaTest:.45,toneMapped:false,depthWrite:true}));m.center.set(.5,.02);const w=s*1.414*1.12*(SPK[k]||1);m.scale.set(w,w,1);m.position.set(s/2,0,s/2);g.add(m);
+ const sh=new THREE.Mesh(new THREE.PlaneGeometry(s*1.25,s*1.25),new THREE.MeshBasicMaterial({map:SHT,transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=.02;g.add(sh);g.userData.key=key;return g}
+const SPK={hut:.9,a:.95,c:.95,m:.95,spell:.95};
 const FACE=-Math.PI/4*3;
 function sizeFor(k,s){return 1.3*s*({th:1.05,hut:.95,gmine:1,gdrill:1.05,camp:1.05,spell:.9,a:.8,c:.85,m:.9,x:.95,l:.8,i:.85,gs:1,gm:.95}[k]||1)}
 function syncBuildings(L){const seen=new Set();
  L.b.forEach(b=>{if(b.k==='w')return;seen.add(b.id);let e=V.objs.get(b.id);const K=window.__vtK(b.k),s=K.s;
-  if(!e||e.k!==b.k){if(e)scene.remove(e.g);const name=MODELS[b.k];const g=new THREE.Group();const m=name&&inst(name,sizeFor(b.k,s));if(m)g.add(m);scene.add(g);e={g,m,k:b.k,lv:-1,sc:null};V.objs.set(b.id,e);if(m)m.rotation.y=FACE}
-  e.g.position.set(b.x+s/2,0,b.y+s/2);
-  const up=!!L.up[b.id];if(up&&!e.sc){e.sc=inst('building_scaffolding',s*.9);if(e.sc){e.sc.position.set(0,0,0);e.g.add(e.sc)}}if(!up&&e.sc){e.g.remove(e.sc);e.sc=null}
-  if(e.m){const lvS=1+Math.min(9,b.lv-1)*.025;e.m.scale.setScalar(lvS)}
+  const sk='nb_'+b.k+stageOf(b.lv);if(!e||e.k!==b.k||(e.sp&&e.sk!==sk)){if(e)scene.remove(e.g);const g=new THREE.Group();let m=mkSprite(b.k,s,b.lv),sp=!!m;if(!m){const name=MODELS[b.k];m=name&&inst(name,sizeFor(b.k,s));if(m)m.rotation.y=FACE}if(m)g.add(m);scene.add(g);e={g,m,k:b.k,lv:-1,sc:null,sp,sk};V.objs.set(b.id,e)}
+  e.g.position.set(e.sp?b.x:b.x+s/2,0,e.sp?b.y:b.y+s/2);
+  const up=!!L.up[b.id];if(up&&!e.sc){e.sc=inst('building_scaffolding',s*.9);if(e.sc){e.sc.position.set(e.sp?s/2:0,0,e.sp?s/2:0);e.g.add(e.sc)}}if(!up&&e.sc){e.g.remove(e.sc);e.sc=null}
+  if(e.m&&!e.sp){const lvS=1+Math.min(9,b.lv-1)*.025;e.m.scale.setScalar(lvS)}
   e.g.userData.b=b});
  for(const [id,e] of V.objs)if(!seen.has(id)){scene.remove(e.g);V.objs.delete(id)}}
 function syncWalls(L){const W=L.b.filter(b=>b.k==='w'),set=new Set(W.map(b=>b.x+','+b.y)),lv=(L.wall&&L.wall.lv)||1,g=lv>=7?3:lv>=5?2:lv>=3?1:0,key=W.map(b=>b.x+','+b.y).join('|')+'#'+g;
