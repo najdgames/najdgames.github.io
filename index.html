@@ -397,7 +397,7 @@ let S;
 try{S=JSON.parse(localStorage.getItem('hisn4'))||null}catch(e){S=null}
 if(!S){let old=null;try{old=JSON.parse(localStorage.getItem('hisn3'))}catch(e){}S=JSON.parse(JSON.stringify(DEF));if(old){S.coins=old.coins||S.coins;S.hero=old.hero||1;S.castle=old.castle||1;S.tw=old.tw||{};S.tr=old.tr||S.tr;S.stage=Math.max(1,((old.lvl||1)-1)*3+1)}}
 for(const k in DEF)if(S[k]===undefined)S[k]=JSON.parse(JSON.stringify(DEF[k]));
-if(!S.lang){const nl=(navigator.language||'ar').slice(0,2);S.lang=STR[nl]?nl:'ar'}
+if(!S.lang||!S.langAr){S.lang='ar';S.langAr=1}
 function save(){try{localStorage.setItem('hisn4',JSON.stringify(S))}catch(e){}}
 function t(k,v){let s=(STR[S.lang]&&STR[S.lang][k])||(STR.ar&&STR.ar[k])||k;if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s}
 const RTL={ar:1,ur:1};
