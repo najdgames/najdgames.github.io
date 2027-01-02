@@ -285,7 +285,7 @@ html[dir=ltr] #drawer{transform:translateX(-105%)}#drawer.on{transform:none!impo
      <div class="stat"><b id="sGems">0</b><span data-t="gems"></span></div>
     </div>
     <div class="hero-art" id="art"></div><div style="text-align:center"><span class="zone" id="zoneName"></span></div><div class="row" id="strip"></div>
-    <button class="btn play" id="playBtn" onclick="playMain()">-<small data-t="play_sub"></small></button><button class="btn vilgo" onclick="openVillage()">🏘️ <span data-t="v_title"></span><small data-t="v_sub"></small><i id="vilDot"></i></button><div class="tchs" id="tChests"></div>
+    <button class="btn play" id="playBtn" onclick="playMain()">-<small data-t="play_sub"></small></button><div class="tchs" id="tChests"></div>
    </div>
    <div class="mside">
     <div class="tabs" id="mTabs">
@@ -298,7 +298,6 @@ html[dir=ltr] #drawer{transform:translateX(-105%)}#drawer.on{transform:none!impo
      <button class="tc" onclick="startEndless()"><i>♾️</i><b data-t="endless"></b><small id="endSub"></small></button>
      <button class="tc" onclick="show('weeklyS')"><i>📅</i><b data-t="weekly"></b><small data-t="weekly_sub"></small></button>
      <button class="tc" onclick="startVillain()" id="vilBtn"><i>😈</i><b data-t="villain"></b><small id="vilSub"></small></button>
-     <button class="tc" onclick="openVillage()"><i>🏘️</i><b data-t="v_title"></b><small data-t="v_sub"></small></button>
     </div><div class="evs" id="mEvs"></div></div>
     <div class="mpane" data-k="heroes"><div class="tgrid">
      <button class="tc" onclick="show('heroes')"><i>🦸</i><b data-t="heroes"></b><small data-t="heroes_sub"></small></button>
@@ -1148,7 +1147,7 @@ function drawCaravan(){const C=G.caravan;if(!C||C.done)return;for(let i=0;i<3;i+
  ctx.fillStyle=i===0?'#b8323a':'#2f6f8a';ctx.fillRect(-9,-30,16,5);ctx.restore()}
  const P=posAt(C.d,0);ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(P[0]-22,P[1]-50,44,5);ctx.fillStyle='#7be07f';ctx.fillRect(P[0]-22,P[1]-50,44*Math.max(0,C.hp/C.max),5)}
 // ===== عالم القبائل (شكل تجريبي) =====
-const HUB=[['dragon','🐉'],['wheel','🎡'],['village','🏘️'],['clan','🛡️'],['war','⚔️'],['league','🏆'],['majlis','☕'],['pass','🎟️'],['coop','🤝'],['titles','👑']];
+const HUB=[['dragon','🐉'],['wheel','🎡'],['clan','🛡️'],['war','⚔️'],['league','🏆'],['majlis','☕'],['pass','🎟️'],['coop','🤝'],['titles','👑']];
 function renderHub(){$('hubList').innerHTML='<div class="hgrid">'+HUB.map(([k,ic])=>`<div class="htile" onclick="openFeat('${k}')"><i>${ic}</i><b>${t('f_'+k)}</b><small>${t('f_'+k+'_d')}</small></div>`).join('')+'</div>'}
 const VB={farm:{ic:'🌴',base:60,per:'g'},mine:{ic:'💎',base:2,per:'m'},palace:{ic:'🏰',base:0},barracks:{ic:'🏹',base:0},majlis:{ic:'☕',base:0}};
 function vInit(){S.vil=S.vil||{lv:{farm:1,mine:1,palace:1,barracks:1,majlis:1},up:{},last:Date.now(),builders:1};return S.vil}
